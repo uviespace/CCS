@@ -68,6 +68,7 @@ _pcf_cache = {}
 _cap_cache = {}
 _txp_cache = {}
 _pcf_descr_cache = {}
+_pcf_name_cache = {}
 _pid_to_pcf_name = {}
 
 project = cfg.get('ccs-database', 'project')
@@ -154,6 +155,9 @@ def _reset_mib_caches():
     _pcf_cache.clear()
     _cap_cache.clear()
     _txp_cache.clear()
+    _pcf_descr_cache.clear()
+    _pcf_name_cache.clear()
+    _pid_to_pcf_name.clear()
 
 
 def _add_log_socket_handler():
@@ -4711,6 +4715,22 @@ def get_tm_parameter_info(pname):
     res = scoped_session_idb.execute(que).fetchall()
 
     return res
+
+
+def pcf_descr_to_name(pcfdescr):
+    """
+    Look up PCF_NAME for PCF_DESCR in MIB
+    """
+
+    if pcfdescr in _pcf_name_cache:
+        return _pcf_name_cache[pcfdescr]
+
+    que = 'SELECT pcf_name FROM pcf WHERE pcf_descr="{}"'.format(pcfdescr)
+    res = scoped_session_idb.execute(que).fetchall()
+
+    if res:
+        _pcf_name_cache[pcfdescr] = res[0][0]
+        return res[0][0]
 
 
 def pcf_name_to_descr(pcfname):
